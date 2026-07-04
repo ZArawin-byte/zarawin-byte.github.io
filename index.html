@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zahra Waezzada</title>
+  <meta name="description" content="Zahra Waezzada — computer science at the University of Washington." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1a1a1a;
+      --muted: #666666;
+      --accent: #1a1a1a;
+      --border: #e5e5e5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f0f0f;
+        --fg: #e8e8e8;
+        --muted: #999999;
+        --accent: #e8e8e8;
+        --border: #262626;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.6;
+      font-size: 18px;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 16vh 24px 12vh;
+    }
+    h1 {
+      font-size: 1.9rem;
+      font-weight: 600;
+      margin: 0 0 0.15em;
+      letter-spacing: -0.01em;
+    }
+    .tagline {
+      color: var(--muted);
+      font-size: 1.05rem;
+      margin: 0 0 2.2em;
+    }
+    p { margin: 0 0 1.2em; }
+    .intro { font-size: 1.08rem; }
+    nav {
+      margin-top: 2.6em;
+      padding-top: 1.6em;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.4em;
+    }
+    nav a {
+      color: var(--accent);
+      text-decoration: none;
+      font-size: 0.98rem;
+      border-bottom: 1px solid transparent;
+      transition: border-color 0.15s ease;
+    }
+    nav a:hover { border-bottom-color: var(--accent); }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Zahra Waezzada</h1>
+    <p class="tagline">Computer science at the University of Washington.</p>
+
+    <!-- Keep this paragraph general so it stays true over time. -->
+    <p class="intro">
+      I like building things and understanding how systems work. Always learning,
+      and open to good problems and good people.
+    </p>
+
+    <nav>
+      <a href="https://github.com/ZArawin-byte">GitHub</a>
+      <a href="https://www.linkedin.com/in/zahra-waezzada-a4a86a288">LinkedIn</a>
+      <a href="mailto:zahrawaezzada@gmail.com">Email</a>
+    </nav>
+  </main>
+</body>
+</html>
