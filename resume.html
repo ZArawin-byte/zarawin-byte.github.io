@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Zahra Waezzada — Résumé</title>
+  <meta name="description" content="Résumé of Zahra Waezzada — computer science at the University of Washington." />
+  <style>
+    :root {
+      --bg: #ffffff;
+      --fg: #1a1a1a;
+      --muted: #666666;
+      --accent: #1a1a1a;
+      --border: #e5e5e5;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg: #0f0f0f;
+        --fg: #e8e8e8;
+        --muted: #999999;
+        --accent: #e8e8e8;
+        --border: #262626;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--fg);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.55;
+      font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    main {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 8vh 24px 12vh;
+    }
+    .back {
+      display: inline-block;
+      margin-bottom: 2.4em;
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+    }
+    .back:hover { color: var(--accent); }
+    header h1 {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin: 0 0 0.2em;
+      letter-spacing: -0.01em;
+    }
+    .contact {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0 0 0.4em;
+    }
+    .contact a { color: var(--accent); text-decoration: none; }
+    .contact a:hover { text-decoration: underline; }
+    section { margin-top: 2.4em; }
+    h2 {
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      margin: 0 0 1em;
+      padding-bottom: 0.5em;
+      border-bottom: 1px solid var(--border);
+    }
+    .entry { margin-bottom: 1.5em; }
+    .entry:last-child { margin-bottom: 0; }
+    .entry-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 1em;
+      flex-wrap: wrap;
+    }
+    .entry-title { font-weight: 600; }
+    .entry-org { color: var(--fg); }
+    .entry-date {
+      color: var(--muted);
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+    .entry-sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin: 0.1em 0 0.5em;
+    }
+    ul { margin: 0.4em 0 0; padding-left: 1.15em; }
+    li { margin-bottom: 0.28em; }
+    p.line { margin: 0.2em 0; }
+    .skills p { margin: 0.3em 0; }
+    .skills strong { font-weight: 600; }
+    @media print {
+      .back { display: none; }
+      body { font-size: 11pt; }
+      main { padding: 0; max-width: 100%; }
+      :root { --bg: #fff; --fg: #000; --muted: #444; --accent: #000; --border: #ccc; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="index.html">&larr; Back</a>
+
+    <header>
+      <h1>Zahra Waezzada</h1>
+      <p class="contact">
+        Seattle, WA
+        &nbsp;·&nbsp; <a href="mailto:zahrawaezzada@gmail.com">zahrawaezzada@gmail.com</a>
+        &nbsp;·&nbsp; 206-909-4477
+      </p>
+      <p class="contact">
+        <a href="https://www.linkedin.com/in/zahra-waezzada-a4a86a288">LinkedIn</a>
+        &nbsp;·&nbsp; <a href="https://github.com/ZArawin-byte">GitHub</a>
+      </p>
+    </header>
+
+    <section>
+      <h2>Education</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">University of Washington</span> — B.S. in Computer Science</span>
+          <span class="entry-date">Expected May 2029</span>
+        </div>
+        <p class="entry-sub">Seattle, WA</p>
+        <ul>
+          <li>Relevant coursework: Introduction to Computer Science (Programming I–III); Calculus I–III</li>
+          <li>Honors: President's Education Awards Program; Washington State Principals' Scholar</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Kent-Meridian High School</span> — IB Diploma</span>
+          <span class="entry-date">2025</span>
+        </div>
+        <p class="entry-sub">Kent, WA</p>
+        <ul>
+          <li>International Baccalaureate (IB) Diploma; Bilingual Diploma (English &amp; Persian)</li>
+          <li>Weighted GPA: 3.9</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="skills">
+      <h2>Technical Skills</h2>
+      <p class="line"><strong>Programming:</strong> Java, JavaScript, R</p>
+      <p class="line"><strong>Web:</strong> HTML, CSS</p>
+      <p class="line"><strong>Concepts:</strong> Event-driven programming, data visualization, hardware interaction</p>
+    </section>
+
+    <section>
+      <h2>Technical Projects</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Physical Computing Hackathon</span> — Allen Scholars Summer Bridge, UW</span>
+          <span class="entry-date">Aug–Sep 2025</span>
+        </div>
+        <p class="entry-sub">JavaScript, Circuit Playground, Code.org Maker Lab</p>
+        <ul>
+          <li>Built a physical computing prototype using JavaScript and Circuit Playground sensors (LEDs, sound, motion)</li>
+          <li>Implemented event-driven, asynchronous interactions connecting hardware inputs with App Lab UI controls</li>
+          <li>Iterated on functionality under time constraints through peer testing and debugging</li>
+          <li>Delivered a live demo and technical reflection on design decisions and tradeoffs</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Professional Experience</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Computational Research Intern</span> — Fred Hutchinson Cancer Center</span>
+          <span class="entry-date">Jul–Aug 2024</span>
+        </div>
+        <p class="entry-sub">Seattle, WA</p>
+        <ul>
+          <li>Analyzed genomic datasets using R to identify gene patterns related to tumor development</li>
+          <li>Built data visualizations to support exploratory analysis and research interpretation</li>
+          <li>Collaborated with a research cohort and presented findings in a final technical presentation</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Clean Water Ambassadors Intern</span> — King County</span>
+          <span class="entry-date">Jul–Aug 2023</span>
+        </div>
+        <p class="entry-sub">Seattle, WA</p>
+        <ul>
+          <li>Delivered presentations on environmental issues to public audiences of 30+ attendees</li>
+          <li>Conducted facility site tours and interviews to support program research and outreach</li>
+          <li>Designed educational materials to promote environmental awareness</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Equity &amp; Sustainability Intern</span> — World Relief Western Washington</span>
+          <span class="entry-date">May–Aug 2022</span>
+        </div>
+        <p class="entry-sub">Kent, WA</p>
+        <ul>
+          <li>Developed and delivered lesson plans for youth programs (ages 7–13)</li>
+          <li>Led public speaking sessions on sustainability and environmental concepts</li>
+        </ul>
+      </div>
+    </section>
+
+    <section>
+      <h2>Leadership &amp; Professional Development</h2>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Ascend Scholar</span> — Management Leadership for Tomorrow (MLT)</span>
+          <span class="entry-date">Jun 2024–Present</span>
+        </div>
+        <p class="entry-sub">Virtual</p>
+        <ul>
+          <li>Selected for an 11-month leadership and professional development program for first-generation college students</li>
+          <li>Participate in skill-building workshops, networking events, and one-on-one coaching</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Young Grantmaker</span> — YMCA of the USA, Young Adult Grant Advisory Committee</span>
+          <span class="entry-date">Nov 2024–Oct 2025</span>
+        </div>
+        <p class="entry-sub">Seattle, WA</p>
+        <ul>
+          <li>Collaborated with a 7-member committee to evaluate nonprofits and allocate grant funding addressing youth homelessness</li>
+          <li>Conducted interviews, reviewed proposals, and presented impact reports</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Resiliency Programs Support</span> — World Relief Western Washington</span>
+          <span class="entry-date">Sep 2024–May 2025</span>
+        </div>
+        <p class="entry-sub">Kent, WA</p>
+        <ul>
+          <li>Co-created advocacy materials and supported research on green stormwater infrastructure in partnership with UW</li>
+          <li>Assisted with community engagement and program implementation</li>
+        </ul>
+      </div>
+      <div class="entry">
+        <div class="entry-head">
+          <span><span class="entry-title">Changemaker in Computing Mentee</span> — University of Washington</span>
+          <span class="entry-date">Jul–Aug 2024</span>
+        </div>
+        <p class="entry-sub">Seattle, WA</p>
+        <ul>
+          <li>Designed and pitched prototype applications addressing community needs through ethical and inclusive technology</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="skills">
+      <h2>Affiliations &amp; Other</h2>
+      <p class="line"><strong>Languages:</strong> English, Persian</p>
+      <p class="line"><strong>Affiliations:</strong> Allen Scholar Program</p>
+    </section>
+  </main>
+</body>
+</html>
