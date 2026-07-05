@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Air Quality Explorer — Zahra Waezzada</title>
+  <meta name="description" content="Search any city and see live air-quality data and a 2-day forecast. Built by Zahra Waezzada." />
+  <style>
+    :root {
+      /* surfaces + ink (from a validated data-viz palette) */
+      --page: #f9f9f7;
+      --surface: #fcfcfb;
+      --fg: #0b0b0b;
+      --muted: #52514e;
+      --faint: #898781;
+      --border: rgba(11,11,11,0.10);
+      --grid: #e1e0d9;
+      --axis: #c3c2b7;
+      --accent: #256abf;
+      --accent-fill: rgba(37,106,191,0.12);
+      /* AQI category colors (US EPA standard scale) */
+      --aqi-good: #0ca30c;
+      --aqi-moderate: #d99400;
+      --aqi-sensitive: #ec835a;
+      --aqi-unhealthy: #d03b3b;
+      --aqi-very: #8b5cf6;
+      --aqi-hazard: #8b1a1a;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --page: #0d0d0d;
+        --surface: #1a1a19;
+        --fg: #ffffff;
+        --muted: #c3c2b7;
+        --faint: #898781;
+        --border: rgba(255,255,255,0.10);
+        --grid: #2c2c2a;
+        --axis: #383835;
+        --accent: #3987e5;
+        --accent-fill: rgba(57,135,229,0.16);
+        --aqi-good: #0ca30c;
+        --aqi-moderate: #fab219;
+        --aqi-sensitive: #ec835a;
+        --aqi-unhealthy: #e66767;
+        --aqi-very: #9085e9;
+        --aqi-hazard: #d55181;
+      }
+    }
+    * { box-sizing: border-box; }
+    html { -webkit-text-size-adjust: 100%; }
+    body {
+      margin: 0;
+      background: var(--page);
+      color: var(--fg);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    main { max-width: 760px; margin: 0 auto; padding: 6vh 22px 12vh; }
+    .back {
+      display: inline-block; margin-bottom: 2em;
+      color: var(--faint); text-decoration: none; font-size: 0.9rem;
+    }
+    .back:hover { color: var(--fg); }
+    h1 { font-size: 1.7rem; font-weight: 600; margin: 0 0 0.2em; letter-spacing: -0.01em; }
+    .lede { color: var(--muted); margin: 0 0 2em; font-size: 1.02rem; }
+
+    /* search */
+    form { display: flex; gap: 0.6em; margin-bottom: 0.9em; }
+    input[type="text"] {
+      flex: 1; padding: 0.7em 0.9em; font-size: 1rem;
+      background: var(--surface); color: var(--fg);
+      border: 1px solid var(--border); border-radius: 10px;
+    }
+    input[type="text"]:focus { outline: 2px solid var(--accent); outline-offset: 0; }
+    button {
+      padding: 0.7em 1.2em; font-size: 1rem; font-weight: 600;
+      background: var(--accent); color: #fff; border: none;
+      border-radius: 10px; cursor: pointer;
+    }
+    button:hover { filter: brightness(1.06); }
+    .chips { display: flex; flex-wrap: wrap; gap: 0.5em; margin-bottom: 2em; }
+    .chip {
+      padding: 0.35em 0.8em; font-size: 0.86rem; cursor: pointer;
+      background: var(--surface); color: var(--muted);
+      border: 1px solid var(--border); border-radius: 999px;
+    }
+    .chip:hover { color: var(--fg); border-color: var(--axis); }
+
+    .status { color: var(--faint); font-size: 0.95rem; padding: 1.5em 0; }
+    .status.error { color: var(--aqi-unhealthy); }
+    #results[hidden] { display: none; }
+
+    .place { margin: 0 0 0.3em; font-size: 1.15rem; font-weight: 600; }
+    .place-sub { color: var(--faint); font-size: 0.85rem; margin: 0 0 1.6em; }
+
+    /* AQI hero */
+    .hero {
+      display: flex; align-items: center; gap: 1.1em;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; padding: 1.3em 1.4em; margin-bottom: 1.2em;
+    }
+    .hero-num {
+      font-size: 3rem; font-weight: 700; line-height: 1;
+      min-width: 2ch; text-align: center;
+    }
+    .hero-meta { display: flex; flex-direction: column; gap: 0.15em; }
+    .hero-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--faint); }
+    .hero-cat { font-size: 1.25rem; font-weight: 600; }
+    .hero-note { font-size: 0.9rem; color: var(--muted); }
+
+    /* stat tiles */
+    .tiles {
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      gap: 0.7em; margin-bottom: 2em;
+    }
+    @media (max-width: 520px) { .tiles { grid-template-columns: repeat(2, 1fr); } }
+    .tile {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 0.9em;
+    }
+    .tile-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--faint); }
+    .tile-val { font-size: 1.4rem; font-weight: 600; margin-top: 0.15em; font-variant-numeric: tabular-nums; }
+    .tile-unit { font-size: 0.75rem; color: var(--muted); font-weight: 400; }
+
+    /* chart */
+    .chart-head { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 0.6em; }
+    .chart-title { font-size: 0.95rem; font-weight: 600; }
+    .chart-sub { font-size: 0.8rem; color: var(--faint); }
+    figure { margin: 0; }
+    svg { display: block; width: 100%; height: auto; overflow: visible; }
+    .grid-line { stroke: var(--grid); stroke-width: 1; }
+    .axis-line { stroke: var(--axis); stroke-width: 1; }
+    .tick { fill: var(--faint); font-size: 11px; font-variant-numeric: tabular-nums; }
+    .area { fill: var(--accent-fill); }
+    .line { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; }
+    .crosshair { stroke: var(--axis); stroke-width: 1; stroke-dasharray: 3 3; }
+    .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+    .tooltip {
+      position: absolute; pointer-events: none; opacity: 0; transition: opacity 0.1s;
+      background: var(--fg); color: var(--page);
+      padding: 0.4em 0.6em; border-radius: 8px; font-size: 0.8rem; white-space: nowrap;
+      transform: translate(-50%, -130%); z-index: 5;
+    }
+    .tooltip b { font-variant-numeric: tabular-nums; }
+    .chart-wrap { position: relative; }
+
+    footer { margin-top: 3em; padding-top: 1.4em; border-top: 1px solid var(--border);
+      font-size: 0.82rem; color: var(--faint); }
+    footer a { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <main>
+    <a class="back" href="../../index.html">&larr; Back to home</a>
+    <h1>Air Quality Explorer</h1>
+    <p class="lede">Search any city to see its current air quality and a two-day forecast, using live data from the Open-Meteo air-quality API.</p>
+
+    <form id="search">
+      <input type="text" id="query" placeholder="Search a city — e.g. Seattle, Tokyo, Delhi" autocomplete="off" />
+      <button type="submit">Search</button>
+    </form>
+    <div class="chips" id="chips"></div>
+
+    <div id="status" class="status">Loading Seattle…</div>
+
+    <div id="results" hidden>
+      <p class="place" id="place"></p>
+      <p class="place-sub" id="placeSub"></p>
+
+      <div class="hero">
+        <div class="hero-num" id="aqiNum">—</div>
+        <div class="hero-meta">
+          <span class="hero-label">US Air Quality Index</span>
+          <span class="hero-cat" id="aqiCat"></span>
+          <span class="hero-note" id="aqiNote"></span>
+        </div>
+      </div>
+
+      <div class="tiles" id="tiles"></div>
+
+      <div class="chart-head">
+        <span class="chart-title">AQI forecast</span>
+        <span class="chart-sub" id="chartSub">next 48 hours</span>
+      </div>
+      <figure>
+        <div class="chart-wrap">
+          <svg id="chart" viewBox="0 0 720 240" preserveAspectRatio="none" role="img" aria-label="Hourly air quality index forecast"></svg>
+          <div class="tooltip" id="tooltip"></div>
+        </div>
+      </figure>
+    </div>
+
+    <footer>
+      Data from <a href="https://open-meteo.com/">Open-Meteo</a> (free, no API key).
+      Built by Zahra Waezzada with vanilla JavaScript — no frameworks, no dependencies.
+    </footer>
+  </main>
+
+  <script>
+    // ---- Config ----------------------------------------------------------
+    const GEO_API = "https://geocoding-api.open-meteo.com/v1/search";
+    const AQ_API  = "https://air-quality-api.open-meteo.com/v1/air-quality";
+    const EXAMPLES = ["Seattle", "Los Angeles", "New York", "London", "Tokyo", "Delhi"];
+
+    // US EPA AQI category scale. Each band = [max, name, note, cssColor].
+    const AQI_BANDS = [
+      [50,  "Good",                            "Air quality is satisfactory.",                 "--aqi-good"],
+      [100, "Moderate",                         "Acceptable; unusually sensitive people take care.", "--aqi-moderate"],
+      [150, "Unhealthy for sensitive groups",   "Sensitive groups may feel effects.",           "--aqi-sensitive"],
+      [200, "Unhealthy",                         "Everyone may begin to feel effects.",          "--aqi-unhealthy"],
+      [300, "Very unhealthy",                    "Health alert; serious effects for everyone.",  "--aqi-very"],
+      [Infinity, "Hazardous",                    "Emergency conditions; avoid the outdoors.",    "--aqi-hazard"],
+    ];
+    function aqiBand(v) {
+      for (const b of AQI_BANDS) if (v <= b[0]) return b;
+      return AQI_BANDS[AQI_BANDS.length - 1];
+    }
+
+    // ---- DOM refs --------------------------------------------------------
+    const $ = (id) => document.getElementById(id);
+    const statusEl = $("status"), resultsEl = $("results");
+
+    // ---- Example chips ---------------------------------------------------
+    const chipsEl = $("chips");
+    EXAMPLES.forEach((city) => {
+      const el = document.createElement("span");
+      el.className = "chip"; el.textContent = city;
+      el.addEventListener("click", () => load(city));
+      chipsEl.appendChild(el);
+    });
+
+    // ---- Search handling -------------------------------------------------
+    $("search").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const q = $("query").value.trim();
+      if (q) load(q);
+    });
+
+    async function load(city) {
+      resultsEl.hidden = true;
+      statusEl.textContent = `Searching “${city}”…`;
+      statusEl.className = "status";
+      try {
+        // 1. Geocode the city name -> coordinates
+        const geo = await fetch(`${GEO_API}?name=${encodeURIComponent(city)}&count=1`).then((r) => r.json());
+        if (!geo.results || !geo.results.length) {
+          throw new Error(`Couldn't find a place called “${city}”. Try another spelling.`);
+        }
+        const place = geo.results[0];
+
+        // 2. Fetch current + hourly forecast air quality
+        const params = new URLSearchParams({
+          latitude: place.latitude,
+          longitude: place.longitude,
+          current: "us_aqi,pm2_5,pm10,ozone,nitrogen_dioxide",
+          hourly: "us_aqi",
+          forecast_days: "3",
+          timezone: "auto",
+        });
+        const data = await fetch(`${AQ_API}?${params}`).then((r) => r.json());
+
+        render(place, data);
+      } catch (err) {
+        statusEl.textContent = err.message || "Something went wrong. Please try again.";
+        statusEl.className = "status error";
+      }
+    }
+
+    // ---- Rendering -------------------------------------------------------
+    function render(place, data) {
+      statusEl.textContent = "";
+      resultsEl.hidden = false;
+
+      // Location
+      const parts = [place.name, place.admin1, place.country].filter(Boolean);
+      $("place").textContent = parts.join(", ");
+      $("placeSub").textContent = `${place.latitude.toFixed(2)}°, ${place.longitude.toFixed(2)}° · updated ${fmtTime(data.current.time)}`;
+
+      // Hero AQI
+      const aqi = Math.round(data.current.us_aqi);
+      const band = aqiBand(aqi);
+      const color = `var(${band[3]})`;
+      $("aqiNum").textContent = aqi;
+      $("aqiNum").style.color = color;
+      $("aqiCat").textContent = band[1];
+      $("aqiCat").style.color = color;
+      $("aqiNote").textContent = band[2];
+
+      // Pollutant tiles
+      const c = data.current;
+      const tiles = [
+        ["PM2.5", c.pm2_5, "µg/m³"],
+        ["PM10", c.pm10, "µg/m³"],
+        ["Ozone", c.ozone, "µg/m³"],
+        ["NO₂", c.nitrogen_dioxide, "µg/m³"],
+      ];
+      $("tiles").innerHTML = tiles.map(([label, val, unit]) => `
+        <div class="tile">
+          <div class="tile-label">${label}</div>
+          <div class="tile-val">${val == null ? "—" : Math.round(val)} <span class="tile-unit">${unit}</span></div>
+        </div>`).join("");
+
+      // Forecast chart — start from the current hour
+      drawChart(data.hourly.time, data.hourly.us_aqi, data.current.time);
+    }
+
+    function fmtTime(iso) {
+      const d = new Date(iso);
+      return d.toLocaleString([], { weekday: "short", hour: "numeric", minute: "2-digit" });
+    }
+
+    // ---- Chart (hand-built SVG line + area, with hover crosshair) --------
+    const W = 720, H = 240, PAD = { t: 12, r: 8, b: 26, l: 34 };
+    const svg = $("chart"), tooltip = $("tooltip");
+    let chartState = null;
+
+    function drawChart(times, values, nowIso) {
+      // keep only points from the current hour onward, cap at 48
+      const pts = times
+        .map((t, i) => ({ t, v: values[i] }))
+        .filter((p) => p.v != null && p.t >= nowIso)
+        .slice(0, 48);
+      const xs = (i) => PAD.l + (i / (pts.length - 1)) * (W - PAD.l - PAD.r);
+      const maxV = Math.max(50, Math.ceil(Math.max(...pts.map((p) => p.v)) / 25) * 25);
+      const ys = (v) => PAD.t + (1 - v / maxV) * (H - PAD.t - PAD.b);
+      chartState = { pts, xs, ys };
+
+      const line = pts.map((p, i) => `${i ? "L" : "M"}${xs(i).toFixed(1)},${ys(p.v).toFixed(1)}`).join("");
+      const area = `${line}L${xs(pts.length - 1).toFixed(1)},${ys(0)}L${xs(0).toFixed(1)},${ys(0)}Z`;
+
+      // y gridlines / ticks
+      let g = "";
+      const steps = 4;
+      for (let s = 0; s <= steps; s++) {
+        const val = (maxV / steps) * s, y = ys(val);
+        g += `<line class="grid-line" x1="${PAD.l}" y1="${y}" x2="${W - PAD.r}" y2="${y}"/>`;
+        g += `<text class="tick" x="${PAD.l - 6}" y="${y + 3}" text-anchor="end">${Math.round(val)}</text>`;
+      }
+      // x ticks: label roughly every 12 hours
+      for (let i = 0; i < pts.length; i += 12) {
+        const d = new Date(pts[i].t);
+        const lbl = d.toLocaleString([], { weekday: "short", hour: "numeric" });
+        g += `<text class="tick" x="${xs(i)}" y="${H - 8}" text-anchor="middle">${lbl}</text>`;
+      }
+
+      svg.innerHTML = `
+        ${g}
+        <line class="axis-line" x1="${PAD.l}" y1="${ys(0)}" x2="${W - PAD.r}" y2="${ys(0)}"/>
+        <path class="area" d="${area}"/>
+        <path class="line" d="${line}"/>
+        <line id="cross" class="crosshair" style="opacity:0" y1="${PAD.t}" y2="${ys(0)}"/>
+        <circle id="dot" class="dot" r="4" style="opacity:0"/>
+      `;
+    }
+
+    // Hover: map pointer x -> nearest data point, move crosshair + tooltip
+    svg.addEventListener("pointermove", (e) => {
+      if (!chartState) return;
+      const { pts, xs, ys } = chartState;
+      const rect = svg.getBoundingClientRect();
+      const x = ((e.clientX - rect.left) / rect.width) * W;
+      let idx = Math.round(((x - PAD.l) / (W - PAD.l - PAD.r)) * (pts.length - 1));
+      idx = Math.max(0, Math.min(pts.length - 1, idx));
+      const p = pts[idx];
+      const px = xs(idx), py = ys(p.v);
+
+      const cross = $("cross"), dot = $("dot");
+      cross.setAttribute("x1", px); cross.setAttribute("x2", px); cross.style.opacity = 1;
+      dot.setAttribute("cx", px); dot.setAttribute("cy", py); dot.style.opacity = 1;
+
+      // tooltip positioned in screen space
+      tooltip.style.opacity = 1;
+      tooltip.style.left = `${(px / W) * rect.width}px`;
+      tooltip.style.top = `${(py / H) * rect.height}px`;
+      const band = aqiBand(p.v);
+      tooltip.innerHTML = `<b>AQI ${Math.round(p.v)}</b> · ${band[1]}<br>${fmtTime(p.t)}`;
+    });
+    svg.addEventListener("pointerleave", () => {
+      tooltip.style.opacity = 0;
+      const cross = $("cross"), dot = $("dot");
+      if (cross) cross.style.opacity = 0;
+      if (dot) dot.style.opacity = 0;
+    });
+
+    // ---- Initial load ----------------------------------------------------
+    load("Seattle");
+  </script>
+</body>
+</html>

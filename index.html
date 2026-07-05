@@ -67,6 +67,19 @@
       transition: border-color 0.15s ease;
     }
     nav a:hover { border-bottom-color: var(--accent); }
+    .section-label {
+      font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.09em;
+      color: var(--muted); margin: 2.8em 0 1em;
+    }
+    .project {
+      display: block; text-decoration: none; color: inherit;
+      border: 1px solid var(--border); border-radius: 12px;
+      padding: 1em 1.15em; transition: border-color 0.15s ease;
+    }
+    .project:hover { border-color: var(--muted); }
+    .project-title { font-weight: 600; font-size: 1.02rem; }
+    .project-desc { color: var(--muted); font-size: 0.95rem; margin-top: 0.15em; }
+    .project-tech { color: var(--muted); font-size: 0.82rem; margin-top: 0.5em; }
   </style>
 </head>
 <body>
@@ -79,6 +92,13 @@
       I like building things and understanding how systems work. Always learning,
       and open to good problems and good people.
     </p>
+
+    <p class="section-label">Projects</p>
+    <a class="project" href="projects/air-quality-explorer/index.html">
+      <span class="project-title">Air Quality Explorer →</span>
+      <div class="project-desc">Search any city for live air-quality data and a two-day forecast, visualized with interactive charts.</div>
+      <div class="project-tech">JavaScript · live API · data visualization · no frameworks</div>
+    </a>
 
     <nav>
       <a href="https://github.com/ZArawin-byte">GitHub</a>
